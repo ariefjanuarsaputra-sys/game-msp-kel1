@@ -1,0 +1,78 @@
+/* ============================================================
+ * Efek bersama untuk keempat game: aba-aba 3-2-1 sebelum mulai
+ * ============================================================ */
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 46%,
+    rgba(12, 20, 8, 0.42) 0%,
+    rgba(12, 20, 8, 0.2) 40%,
+    rgba(12, 20, 8, 0) 70%);
+}
+
+.countdown.hidden { display: none !important; }
+
+.countdown-num {
+  position: relative;
+  min-width: 220px;
+  text-align: center;
+  font-size: 200px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -4px;
+  color: #fffdf0;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 6px 0 #2f6b2a,
+    0 11px 0 #1f4a1c,
+    0 24px 46px rgba(0, 0, 0, 0.5);
+  transform-origin: 50% 58%;
+}
+
+.countdown-num.go {
+  font-size: 108px;
+  letter-spacing: -1px;
+  padding-bottom: 14px;
+  color: #ffe45c;
+  text-shadow:
+    0 6px 0 #9a5a12,
+    0 11px 0 #5c3008,
+    0 24px 46px rgba(0, 0, 0, 0.5);
+}
+
+.countdown-num.pop { animation: countPop 0.42s cubic-bezier(0.2, 1.15, 0.3, 1) both; }
+.countdown-num.go.pop { animation: countGo 0.5s cubic-bezier(0.2, 1.2, 0.3, 1) both; }
+
+@keyframes countPop {
+  0% { transform: scale(1.7); opacity: 0; }
+  30% { transform: scale(0.93); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 1; }
+  75% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes countGo {
+  0% { transform: scale(0.4) rotate(-6deg); opacity: 0; }
+  55% { transform: scale(1.12) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.countdown-label {
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(20, 26, 14, 0.74);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}

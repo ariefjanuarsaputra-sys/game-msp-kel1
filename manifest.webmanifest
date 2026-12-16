@@ -1,0 +1,34 @@
+{
+  "name": "Buncis — Empat Mini Game Iklim",
+  "short_name": "Buncis",
+  "description": "Jaga Buncis, Panen Kilat, Ulat Buncis, dan Susun Buncis: empat mini game iklim tanaman buncis untuk showcase PBL MSP. Jalan offline setelah kunjungan pertama.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#eaf2df",
+  "theme_color": "#4c9a45",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

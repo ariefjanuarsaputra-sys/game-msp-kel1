@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Susun Buncis — Mini Game Iklim</title>
+<meta name="theme-color" content="#3f8fb5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Buncis">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../fx.css">
+</head>
+<body>
+<div id="viewport">
+  <main id="stage">
+    <div id="sky" class="w1"></div>
+    <canvas id="canvas" width="1280" height="720" aria-label="Papan Susun Buncis"></canvas>
+
+    <header id="hud" class="idle">
+      <div class="hud-left">
+        <a class="menu-link" href="../index.html" title="Kembali ke menu">‹ Menu</a>
+        <div class="phase-wrap">
+          <div id="phase-label" class="phase-label">Baseline 2024</div>
+          <div id="phase-sub" class="phase-sub">CO₂ 402 ppm · cuaca normal</div>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div class="yield-caption">Polong terkumpul</div>
+        <div id="pods-value" class="yield-value">0 <span>polong</span></div>
+      </div>
+      <div class="hud-right">
+        <div class="pill" title="Baris &amp; kolom yang dipanen">🧺 <b id="lines-count">0</b> bedeng</div>
+        <button id="mute" class="icon-btn" type="button" title="Suara" aria-label="Suara">🔊</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden">
+      <div id="banner-title" class="banner-title"></div>
+      <div id="banner-sub" class="banner-sub"></div>
+    </div>
+
+    <!-- ================= Aba-aba 3-2-1 ================= -->
+    <div id="countdown" class="countdown hidden" aria-live="assertive">
+      <div id="countdown-num" class="countdown-num">3</div>
+      <div id="countdown-label" class="countdown-label">Bersiap…</div>
+    </div>
+
+    <!-- ================= Layar mulai ================= -->
+    <section id="overlay-start" class="overlay">
+      <div class="panel">
+        <div class="logo">🧩</div>
+        <h1>Susun Buncis</h1>
+        <p class="tagline">Susun potongan di ladang 8×8, panen saat baris atau kolom penuh</p>
+        <ul class="rules">
+          <li><span class="r-ico">🫛</span><span><b>Susun potongan buncis</b> di papan — tanpa timer, main sampai tidak ada potongan yang muat</span></li>
+          <li><span class="r-ico">🧺</span><span><b>Baris atau kolom penuh</b> langsung dipanen: tiap petak = 1 polong</span></li>
+          <li><span class="r-ico">🔥</span><span><b>Panen beberapa garis sekaligus</b> → bonus combo, polong dikali jumlah garis</span></li>
+          <li><span class="r-ico">👆</span><span><b>Tarik potongan ke papan</b>, atau <b>ketuk potongan lalu ketuk petak</b> tujuan (enak untuk tablet)</span></li>
+        </ul>
+        <div class="start-actions">
+          <button id="btn-start" class="btn primary" type="button">Mulai</button>
+          <button id="btn-board-start" class="btn ghost" type="button">Papan skor</button>
+        </div>
+        <a class="link-back" href="../index.html">‹ Kembali ke menu</a>
+      </div>
+    </section>
+
+    <!-- ================= Layar hasil ================= -->
+    <section id="overlay-end" class="overlay hidden">
+      <div class="panel wide">
+        <div id="end-badge" class="end-badge">Bibit Baru</div>
+        <div class="end-yield"><span id="end-pods">0</span><small>polong</small></div>
+        <div id="end-summary" class="end-summary">0 garis · combo ×0</div>
+        <div class="end-stats">
+          <div><b id="end-lines">0</b><span>garis dipanen</span></div>
+          <div><b id="end-combo">×0</b><span>combo terbaik</span></div>
+          <div><b id="end-phase">2024</b><span>fase tercapai</span></div>
+        </div>
+        <p id="end-note" class="end-note"></p>
+        <div class="end-actions">
+          <input id="player-name" maxlength="12" placeholder="Nama kamu" autocomplete="off" spellcheck="false">
+          <button id="btn-save" class="btn primary" type="button">Simpan skor</button>
+          <button id="btn-again" class="btn" type="button">Main lagi</button>
+          <button id="btn-board-end" class="btn ghost" type="button">Papan skor</button>
+        </div>
+        <a class="link-back" href="../index.html">‹ Kembali ke menu</a>
+      </div>
+    </section>
+
+    <!-- ================= Papan skor ================= -->
+    <section id="overlay-board" class="overlay hidden">
+      <div class="panel">
+        <h2>Papan Skor · Susun Buncis</h2>
+        <ol id="board-list" class="board-list"></ol>
+        <button id="btn-close-board" class="btn primary" type="button">Tutup</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="../music.js"></script>
+<script src="../fx.js"></script>
+<script src="game.js"></script>
+<script src="../pwa.js"></script>
+</body>
+</html>

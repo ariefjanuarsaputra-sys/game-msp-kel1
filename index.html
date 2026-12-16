@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilih Permainan — PBL MSP</title>
+<meta name="theme-color" content="#4c9a45">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Buncis">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<div id="viewport">
+  <main id="stage">
+    <div id="sky"></div>
+    <button id="music-mute" class="music-btn" type="button" title="Matikan musik" aria-label="Matikan musik">🔊</button>
+
+    <header class="menu-head">
+      <div class="kicker">PBL MSP · Simulasi Iklim Tanaman Buncis</div>
+      <h1>Pilih Permainan</h1>
+      <p class="sub">Empat mini game, satu pelajaran: panas dan air menentukan panen.</p>
+    </header>
+
+    <section class="cards">
+      <a class="card card--jaga" href="jaga-buncis/index.html" data-key="1">
+        <div class="card-top">
+          <span class="card-emoji">🌿</span>
+          <span class="card-tag">Refleks · 45 detik</span>
+        </div>
+        <h2>Jaga Buncis</h2>
+        <p>Tangkal panas, kekeringan, dan hama yang muncul di bedengan. Tiap gangguan yang lolos menurunkan panen.</p>
+        <div class="card-stats">
+          <span><b>12</b>bedengan</span>
+          <span><b>3</b>gelombang</span>
+          <span><b>45</b>detik</span>
+        </div>
+        <div class="card-foot">
+          <span class="rec" id="rec-jaga">Rekor —</span>
+          <span class="play">Main <b>1</b></span>
+        </div>
+      </a>
+
+      <a class="card card--kilat" href="panen-kilat/index.html" data-key="2">
+        <div class="card-top">
+          <span class="card-emoji">🫛</span>
+          <span class="card-tag">Tebas · 60 detik</span>
+        </div>
+        <h2>Panen Kilat</h2>
+        <p>Polong beterbangan dari bawah. Tahan klik lalu geser untuk menebas polong matang, hindari bunga dan batu.</p>
+        <div class="card-stats">
+          <span><b>60</b>detik</span>
+          <span><b>3</b>fase iklim</span>
+          <span><b>t/ha</b>skor</span>
+        </div>
+        <div class="card-foot">
+          <span class="rec" id="rec-kilat">Rekor —</span>
+          <span class="play">Main <b>2</b></span>
+        </div>
+      </a>
+
+      <a class="card card--ulat" href="ulat-buncis/index.html" data-key="3">
+        <div class="card-top">
+          <span class="card-emoji">🐛</span>
+          <span class="card-tag">Larva · 60 detik</span>
+        </div>
+        <h2>Ulat Buncis</h2>
+        <p>Ular-ularan ala HP jadul: makan polong buncis, badan makin panjang dan cepat. Jangan tabrak dinding atau badan sendiri.</p>
+        <div class="card-stats">
+          <span><b>28×14</b>petak</span>
+          <span><b>3</b>fase iklim</span>
+          <span><b>polong</b>skor</span>
+        </div>
+        <div class="card-foot">
+          <span class="rec" id="rec-ulat">Rekor —</span>
+          <span class="play">Main <b>3</b></span>
+        </div>
+      </a>
+
+      <a class="card card--susun" href="susun-buncis/index.html" data-key="4">
+        <div class="card-top">
+          <span class="card-emoji">🧩</span>
+          <span class="card-tag">Puzzle · Santai</span>
+        </div>
+        <h2>Susun Buncis</h2>
+        <p>Susun potongan buncis di papan 8×8. Baris atau kolom penuh langsung dipanen; makin besar combo, makin banyak polong.</p>
+        <div class="card-stats">
+          <span><b>8×8</b>papan</span>
+          <span><b>3</b>potongan</span>
+          <span><b>polong</b>skor</span>
+        </div>
+        <div class="card-foot">
+          <span class="rec" id="rec-susun">Rekor —</span>
+          <span class="play">Main <b>4</b></span>
+        </div>
+      </a>
+    </section>
+
+    <footer class="menu-foot">
+      <span>Klik kartu atau tekan <b>1</b> / <b>2</b> / <b>3</b> / <b>4</b></span>
+      <span class="dot">·</span>
+      <span>Tekan <b>F11</b> untuk layar penuh</span>
+      <button id="btn-install" class="install-btn hidden" type="button">📲 Pasang ke layar utama</button>
+    </footer>
+
+    <button id="install-tip" class="install-tip hidden" type="button">
+      📲 Di iPhone/iPad: ketuk <b>Bagikan</b> (kotak dengan panah ⬆️) di browser, lalu pilih <b>Tambah ke Layar Utama</b>.
+    </button>
+  </main>
+</div>
+<script src="music.js"></script>
+<script src="menu.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
