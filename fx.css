@@ -76,3 +76,30 @@
   text-transform: uppercase;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
+
+/* HP tegak: angka aba-aba disesuaikan agar tetap muat di layar sempit */
+@media (orientation: portrait) and (max-width: 900px) {
+  .countdown-num {
+    min-width: 0;
+    font-size: 128px;
+    letter-spacing: -2px;
+    text-shadow:
+      0 4px 0 #2f6b2a,
+      0 8px 0 #1f4a1c,
+      0 16px 30px rgba(0, 0, 0, 0.42);
+  }
+  .countdown-num.go {
+    font-size: 58px;
+    letter-spacing: 0;
+    padding-bottom: 10px;
+    text-shadow:
+      0 4px 0 #9a5a12,
+      0 8px 0 #5c3008,
+      0 16px 30px rgba(0, 0, 0, 0.42);
+  }
+  .countdown-label {
+    padding: 6px 14px;
+    font-size: 11.5px;
+    letter-spacing: 1.2px;
+  }
+}

@@ -5,12 +5,19 @@
 
 const stage = document.getElementById("stage");
 const fmt = (n) => Number(n).toFixed(2).replace(".", ",");
+const PORTRAIT_MQ = window.matchMedia("(orientation: portrait) and (max-width: 900px)");
 
 function fitStage() {
+  if (PORTRAIT_MQ.matches) {
+    // Di HP tegak panggung mengalir penuh lewat CSS (tanpa skala).
+    stage.style.transform = "none";
+    return;
+  }
   const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
   stage.style.transform = "scale(" + scale + ")";
 }
 window.addEventListener("resize", fitStage);
+window.addEventListener("orientationchange", fitStage);
 fitStage();
 
 function topScore(key, field) {

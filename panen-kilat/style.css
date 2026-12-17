@@ -20,7 +20,7 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: #14110c;
+  background: linear-gradient(180deg, #bfe4f8 0%, #e6f4d8 56%, #d2e2b4 100%);
   overflow: hidden;
   font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
@@ -40,7 +40,7 @@ html, body {
   border-radius: 20px;
   overflow: hidden;
   background: #eaf5df;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 26px 70px rgba(54, 44, 22, 0.32);
   transform-origin: center center;
   user-select: none;
   -webkit-user-select: none;
@@ -592,3 +592,152 @@ html, body {
 }
 
 .hidden { display: none !important; }
+
+/* ============================================================
+ * HP / tablet tegak (portrait): panggung penuh, arena memanjang
+ * ============================================================ */
+@media (orientation: portrait) and (max-width: 900px) {
+  #viewport { display: block; }
+
+  #stage {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none !important;
+  }
+
+  #sky {
+    background:
+      radial-gradient(70% 30% at 80% 0%, rgba(255, 219, 120, 0.55), rgba(255, 219, 120, 0) 65%),
+      linear-gradient(180deg, #bfe4f8 0%, #e6f4d8 56%, #d2e2b4 100%);
+  }
+  #sky::after { top: -70px; right: 20px; width: 170px; height: 170px; }
+  #sky::before { bottom: -120px; height: 200px; }
+
+  #canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* ----- HUD dua baris ringkas ----- */
+  #hud {
+    top: calc(7px + env(safe-area-inset-top));
+    left: 8px;
+    right: 8px;
+    height: auto;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "left right"
+      "center center";
+    gap: 4px 7px;
+    padding: 7px 9px;
+    border-radius: 14px;
+  }
+
+  .hud-left { grid-area: left; gap: 6px; }
+  .hud-right { grid-area: right; gap: 5px; }
+  .hud-center {
+    grid-area: center;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .menu-link { padding: 6px 9px; font-size: 12px; border-radius: 9px; }
+  .phase-label { font-size: 13px; }
+  .phase-sub { display: none; }
+  .yield-caption { font-size: 9px; letter-spacing: 1px; }
+  .yield-value { font-size: 21px; }
+  .yield-value span { font-size: 11px; }
+
+  .pill { padding: 4px 7px; font-size: 12px; gap: 3px; }
+  .combo { padding: 4px 7px; font-size: 12px; }
+  .timer { min-width: 28px; font-size: 20px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 9px; font-size: 15px; }
+
+  #timebar {
+    top: calc(88px + env(safe-area-inset-top));
+    left: 14px;
+    right: 14px;
+    height: 5px;
+  }
+
+  .banner {
+    top: calc(102px + env(safe-area-inset-top));
+    padding: 8px 18px;
+    width: max-content;
+    max-width: 92%;
+    white-space: normal;
+  }
+  .banner-title { font-size: 15px; }
+  .banner-sub { font-size: 11px; }
+
+  .hint {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: 92%;
+    padding: 8px 14px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* ----- overlay & panel ----- */
+  .overlay {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .panel,
+  .panel.wide {
+    width: 100%;
+    max-width: 440px;
+    margin: auto 0;
+    padding: 18px 16px 20px;
+    border-radius: 20px;
+  }
+
+  .logo { font-size: 42px; }
+  .panel h1 { font-size: 29px; }
+  .panel h2 { font-size: 21px; margin-bottom: 12px; }
+  .tagline { font-size: 13.5px; margin-bottom: 12px; line-height: 1.35; }
+
+  .rules { margin-bottom: 14px; max-width: none; }
+  .rules li { padding: 5px 0; gap: 8px; font-size: 13px; line-height: 1.32; }
+  .r-ico { width: 26px; font-size: 17px; }
+
+  .start-actions { flex-wrap: wrap; gap: 10px; }
+  .btn { padding: 12px 20px; font-size: 15px; min-height: 46px; }
+  .link-back { margin-top: 12px; font-size: 13px; }
+
+  .end-badge { font-size: 12px; padding: 5px 14px; }
+  .end-yield { font-size: 48px; }
+  .end-yield small { font-size: 18px; }
+  .yield-bar { width: 100%; height: 14px; margin: 18px auto 28px; }
+  .target-mark span { font-size: 10px; }
+
+  .end-stats { gap: 7px; margin-bottom: 12px; }
+  .end-stats div { padding: 8px 4px; border-radius: 12px; }
+  .end-stats b { font-size: 20px; }
+  .end-stats span { font-size: 10.5px; }
+  .end-note { font-size: 12.5px; margin-bottom: 14px; }
+  .end-actions { gap: 8px; }
+  .end-actions .btn { padding: 11px 14px; font-size: 14px; min-height: 44px; }
+  #player-name { width: 100%; max-width: 220px; min-height: 44px; padding: 10px 14px; font-size: 14px; }
+
+  .board-list { margin-bottom: 14px; }
+  .board-list li {
+    grid-template-columns: 28px 1fr auto auto;
+    gap: 6px;
+    padding: 8px 8px;
+    font-size: 13.5px;
+  }
+  .board-list li .rank { font-size: 15px; }
+  .board-list li .lb-sub { font-size: 10.5px; }
+}

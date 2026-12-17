@@ -120,11 +120,19 @@ const show = (el) => el.classList.remove("hidden");
 const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 /* ---------------- panggung responsif ---------------- */
+const PORTRAIT_MQ = window.matchMedia("(orientation: portrait) and (max-width: 900px)");
+
 function fitStage() {
+  if (PORTRAIT_MQ.matches) {
+    // Di HP tegak panggung mengisi layar penuh lewat CSS (tanpa skala).
+    els.stage.style.transform = "none";
+    return;
+  }
   const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
   els.stage.style.transform = "scale(" + scale + ")";
 }
 window.addEventListener("resize", fitStage);
+window.addEventListener("orientationchange", fitStage);
 fitStage();
 
 /* ---------------- suara ---------------- */
@@ -371,10 +379,13 @@ function scheduleRespawn(tile) {
 /* ---------------- efek visual ---------------- */
 function stagePoint(ev) {
   const rect = els.stage.getBoundingClientRect();
-  const scale = rect.width / 1280;
+  const layoutW = els.stage.offsetWidth || 1280;
+  const layoutH = els.stage.offsetHeight || 720;
+  const sx = layoutW ? rect.width / layoutW : 1;
+  const sy = layoutH ? rect.height / layoutH : 1;
   return {
-    x: (ev.clientX - rect.left) / scale,
-    y: (ev.clientY - rect.top) / scale
+    x: (ev.clientX - rect.left) / sx,
+    y: (ev.clientY - rect.top) / sy
   };
 }
 

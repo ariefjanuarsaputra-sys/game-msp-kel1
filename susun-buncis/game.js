@@ -21,21 +21,23 @@ const DEV = params.has("dev");
 const DEV_MODE = params.get("dev");
 const SKIP_COUNT = DEV && DEV_MODE !== "count"; // mode uji: lewati 3-2-1
 
-const W = 1280;
-const H = 720;
+const W0 = 1280;
+const H0 = 720;
+let W = W0;
+let H = H0;
 
 const COLS = 8;
 const ROWS = 8;
-const CELL = 52;
-const BX = (W - COLS * CELL) / 2;   // 432
-const BY = 112;
+let CELL = 52;
+let BX = (W - COLS * CELL) / 2;   // 432 (landscape)
+let BY = 112;
 
-const TCELL = 28;
-const SLOT_W = 320;
-const SLOT_H = 152;
-const SLOT_GAP = 24;
-const SLOT_Y = 552;
-const SLOT_X = [0, 1, 2].map((i) =>
+let TCELL = 28;
+let SLOT_W = 320;
+let SLOT_H = 152;
+let SLOT_GAP = 24;
+let SLOT_Y = 552;
+let SLOT_X = [0, 1, 2].map((i) =>
   (W - (3 * SLOT_W + 2 * SLOT_GAP)) / 2 + i * (SLOT_W + SLOT_GAP));
 
 const TAU = Math.PI * 2;
@@ -197,11 +199,64 @@ const hide = (el) => el.classList.add("hidden");
 const show = (el) => el.classList.remove("hidden");
 
 /* ---------------- panggung responsif ---------------- */
+const PORTRAIT_MQ = window.matchMedia("(orientation: portrait) and (max-width: 900px)");
+
 function fitStage() {
-  const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
-  els.stage.style.transform = "scale(" + scale + ")";
+  if (PORTRAIT_MQ.matches) {
+    // HP tegak: papan 8x8 besar di atas, baki 3 slot di bawah, kanvas memanjang.
+    els.stage.style.transform = "none";
+    const vw = els.stage.clientWidth || window.innerWidth || 390;
+    const vh = els.stage.clientHeight || window.innerHeight || 844;
+    W = 720;
+    H = Math.max(1000, Math.round(720 * (vh / Math.max(1, vw))));
+    const k = W / Math.max(1, vw); // satuan logis per piksel CSS
+
+    // mulailah papan di bawah HUD
+    let topPad = 196;
+    try {
+      const hr = els.hud.getBoundingClientRect();
+      const sr = els.stage.getBoundingClientRect();
+      if (hr.height > 0) topPad = Math.round((hr.bottom - sr.top) * k) + 18;
+    } catch (e) { /* pakai cadangan */ }
+
+    const side = 22;
+    const gap = 16;
+    SLOT_GAP = gap;
+    SLOT_W = Math.floor((W - side * 2 - gap * 2) / 3);
+    SLOT_H = 228;
+    SLOT_X = [0, 1, 2].map((i) => side + i * (SLOT_W + SLOT_GAP));
+    SLOT_Y = H - 70 - SLOT_H;
+
+    TCELL = Math.max(14, Math.min(36, Math.floor((SLOT_W - 28) / 5)));
+    CELL = Math.max(24, Math.min(
+      Math.floor((W - side * 2) / COLS),
+      Math.floor((SLOT_Y - topPad - 24) / ROWS)
+    ));
+    BX = Math.round((W - COLS * CELL) / 2);
+    const free = Math.max(0, SLOT_Y - topPad - ROWS * CELL);
+    BY = Math.round(topPad + free * 0.45);
+  } else {
+    // Desktop / tablet mendatar: panggung tetap 1280x720 seperti semula.
+    W = W0;
+    H = H0;
+    CELL = 52;
+    BX = (W - COLS * CELL) / 2;      // 432
+    BY = 112;
+    TCELL = 28;
+    SLOT_W = 320;
+    SLOT_H = 152;
+    SLOT_GAP = 24;
+    SLOT_Y = 552;
+    SLOT_X = [0, 1, 2].map((i) =>
+      (W - (3 * SLOT_W + 2 * SLOT_GAP)) / 2 + i * (SLOT_W + SLOT_GAP));
+    const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+    els.stage.style.transform = "scale(" + scale + ")";
+  }
+  els.canvas.width = W;
+  els.canvas.height = H;
 }
 window.addEventListener("resize", fitStage);
+window.addEventListener("orientationchange", fitStage);
 fitStage();
 
 /* ---------------- suara ---------------- */
@@ -785,9 +840,11 @@ function drawBoard() {
   ctx.stroke();
 
   // lubang petak
+  const holePad = Math.max(1.5, CELL * 0.04);
+  const holeR = Math.max(4, CELL * 0.21);
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) {
-      rr(BX + x * CELL + 2, BY + y * CELL + 2, CELL - 4, CELL - 4, 11);
+      rr(BX + x * CELL + holePad, BY + y * CELL + holePad, CELL - holePad * 2, CELL - holePad * 2, holeR);
       ctx.fillStyle = "rgba(35, 48, 31, 0.075)";
       ctx.fill();
     }
@@ -904,10 +961,12 @@ function drawGhostLayer() {
   if (!g) return;
   const p = g.piece;
 
+  const gp = Math.max(1.5, CELL * 0.04);
+  const gr = Math.max(4, CELL * 0.21);
   for (const c of p.cells) {
     const x = BX + (g.ax + c.x) * CELL;
     const y = BY + (g.ay + c.y) * CELL;
-    rr(x + 2, y + 2, CELL - 4, CELL - 4, 11);
+    rr(x + gp, y + gp, CELL - gp * 2, CELL - gp * 2, gr);
     ctx.fillStyle = g.valid ? "rgba(124, 208, 88, 0.42)" : "rgba(192, 57, 43, 0.32)";
     ctx.fill();
     ctx.strokeStyle = g.valid ? "rgba(32, 104, 28, 0.98)" : "rgba(192, 57, 43, 0.95)";
@@ -969,8 +1028,9 @@ function drawFloats() {
   for (const f of state.floats) {
     const a = clamp(f.life / f.ttl, 0, 1);
     ctx.globalAlpha = a;
-    ctx.font = "800 " + f.size + "px 'Segoe UI', system-ui, sans-serif";
-    ctx.lineWidth = 5;
+    const fsize = Math.round(f.size * (W < 1000 ? 1.35 : 1));
+    ctx.font = "800 " + fsize + "px 'Segoe UI', system-ui, sans-serif";
+    ctx.lineWidth = W < 1000 ? 6 : 5;
     ctx.lineJoin = "round";
     ctx.strokeStyle = "rgba(255, 253, 240, 0.92)";
     ctx.strokeText(f.text, f.x, f.y);
@@ -982,7 +1042,7 @@ function drawFloats() {
 
 function render(now) {
   ctx.clearRect(0, 0, W, H);
-  drawWatermark(now);
+  if (W >= 1000) drawWatermark(now);   // watermark hanya di panggung desktop
 
   ctx.save();
   if (state.shake > 0) {
@@ -1069,7 +1129,7 @@ function updateDrag(px, py) {
 
   if (d.touch) {
     // potongan diangkat di atas jari supaya tidak tertutup
-    const lift = fh / 2 + 36;
+    const lift = fh / 2 + (W < 1000 ? 84 : 36);
     d.fx = px - fw / 2;
     d.fy = py - lift;
   } else {

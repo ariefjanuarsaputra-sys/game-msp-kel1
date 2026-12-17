@@ -20,7 +20,7 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: #10160f;
+  background: linear-gradient(180deg, #cfe8f7 0%, #eaf5df 58%, #d5e4bc 100%);
   overflow: hidden;
   font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
@@ -44,7 +44,7 @@ html, body {
   border-radius: 20px;
   overflow: hidden;
   background: #e9f3e2;
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 26px 70px rgba(28, 46, 24, 0.3);
   transform-origin: center center;
   user-select: none;
   -webkit-user-select: none;
@@ -704,3 +704,194 @@ html, body {
 }
 
 .hidden { display: none !important; }
+
+/* ============================================================
+ * HP / tablet tegak (portrait): panggung penuh, papan 3 x 4
+ * ============================================================ */
+@media (orientation: portrait) and (max-width: 900px) {
+  #viewport {
+    display: block;
+  }
+
+  #stage {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    box-shadow: none;
+    transform: none !important;
+    gap: 8px;
+    grid-template-rows: auto auto 1fr;
+  }
+
+  #sky {
+    background:
+      radial-gradient(70% 34% at 82% 0%, rgba(255, 214, 102, 0.55), rgba(255, 214, 102, 0) 65%),
+      linear-gradient(180deg, #cfe8f7 0%, #eaf5df 58%, #d5e4bc 100%);
+  }
+
+  #sky::after {
+    top: -50px;
+    right: 24px;
+    width: 150px;
+    height: 150px;
+  }
+
+  /* ----- HUD dua baris ringkas ----- */
+  #hud {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "left right"
+      "center center";
+    gap: 5px 8px;
+    padding: 7px 9px;
+    border-radius: 14px;
+  }
+
+  .hud-left { grid-area: left; gap: 7px; }
+  .hud-center {
+    grid-area: center;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 7px;
+  }
+  .hud-right { grid-area: right; gap: 5px; }
+
+  .menu-link { padding: 6px 9px; font-size: 12px; border-radius: 9px; }
+  .wave-label { font-size: 14px; }
+  .wave-sub {
+    font-size: 10px;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wave-wrap { min-width: 0; }
+  .yield-caption { font-size: 9px; letter-spacing: 1px; }
+  .yield-value { font-size: 21px; }
+  .yield-value span { font-size: 11px; }
+  .plants-left { font-size: 13px; }
+  .combo { font-size: 11px; padding: 5px 8px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 10px; font-size: 16px; }
+
+  #wave-progress { height: 6px; }
+
+  /* ----- papan 3 kolom x 4 baris mengisi sisa layar ----- */
+  #board {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 8px;
+    padding: 1px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .tile { border-radius: 15px; }
+  .tile::before { left: 9px; right: 9px; height: 6px; border-radius: 0 0 6px 6px; }
+  .tile::after {
+    width: 58%;
+    height: 14px;
+    bottom: 11%;
+  }
+
+  .plant {
+    font-size: clamp(42px, 14vw, 62px);
+    margin-bottom: 9px;
+  }
+
+  .threat {
+    top: 6px;
+    right: 6px;
+    width: 56px;
+    height: 56px;
+    border-width: 0;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.28), 0 0 0 2.5px rgba(255, 255, 255, 0.7);
+  }
+  .threat .t-ico { font-size: 29px; transform: translateY(-3px); }
+  .threat .t-bar { left: 8px; right: 8px; bottom: 7px; height: 5px; }
+
+  .banner {
+    padding: 15px 22px;
+    width: max-content;
+    max-width: 90%;
+    border-radius: 16px;
+  }
+  .banner-title { font-size: 21px; }
+  .banner-sub { font-size: 12.5px; margin-top: 4px; }
+
+  .toast {
+    top: 148px;
+    font-size: 14px;
+    padding: 8px 16px;
+    white-space: nowrap;
+  }
+
+  .hint {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: 92%;
+    padding: 7px 13px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* ----- overlay & panel ----- */
+  .overlay {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .panel,
+  .panel.wide {
+    width: 100%;
+    max-width: 430px;
+    margin: auto 0;
+    padding: 18px 16px 20px;
+    border-radius: 20px;
+  }
+
+  .logo { font-size: 42px; }
+  .panel h1 { font-size: 29px; }
+  .panel h2 { font-size: 22px; margin-bottom: 12px; }
+  .tagline { font-size: 13.5px; margin-bottom: 12px; }
+
+  .rules { margin-bottom: 14px; max-width: none; }
+  .rules li { padding: 5px 0; gap: 8px; font-size: 13.5px; line-height: 1.32; }
+  .r-ico { width: 58px; font-size: 16px; }
+
+  .start-actions { flex-wrap: wrap; gap: 10px; }
+  .btn { padding: 12px 20px; font-size: 15px; min-height: 46px; }
+  .link-back { margin-top: 12px; font-size: 13px; }
+
+  .end-badge { font-size: 12px; padding: 5px 14px; }
+  .end-yield { font-size: 48px; }
+  .end-yield small { font-size: 18px; }
+  .yield-bar { width: 100%; height: 14px; margin: 20px auto 28px; }
+  .target-mark span { font-size: 10px; }
+
+  .end-stats { gap: 7px; margin-bottom: 12px; }
+  .end-stats div { padding: 8px 4px; border-radius: 12px; }
+  .end-stats b { font-size: 20px; }
+  .end-stats span { font-size: 10.5px; }
+  .end-note { font-size: 12.5px; margin-bottom: 14px; }
+  .end-actions { gap: 8px; }
+  .end-actions .btn { padding: 11px 14px; font-size: 14px; min-height: 44px; }
+  #player-name { width: 100%; max-width: 220px; min-height: 44px; padding: 10px 14px; font-size: 14px; }
+
+  .board-list { margin-bottom: 14px; min-height: 0; }
+  .board-list li {
+    grid-template-columns: 28px 1fr auto auto;
+    gap: 6px;
+    padding: 8px 8px;
+    font-size: 13.5px;
+  }
+  .board-list li .rank { font-size: 15px; }
+  .board-list li .lb-sub { font-size: 10.5px; }
+}

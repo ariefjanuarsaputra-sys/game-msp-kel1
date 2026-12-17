@@ -71,8 +71,8 @@ python -m http.server 8000
   dan tidak tersinkron antar-laptop/tablet.
 - **Setelah mengubah file game:** service worker memperbarui cache di belakang
   layar (berlaku pada muat ulang berikutnya). Untuk memaksa bersih sekaligus,
-  ganti angka versi `CACHE` di `sw.js` (saat ini `buncis-pwa-v2`, sudah memuat
-  keempat game).
+  ganti angka versi `CACHE` di `sw.js` (saat ini `buncis-pwa-v3`, sudah memuat
+  keempat game beserta tampilan HP portrait).
 
 ## Struktur folder
 
@@ -84,7 +84,7 @@ game/
 ├── music.js            musik latar chiptune Web Audio (dipakai menu & game)
 ├── fx.js               aba-aba 3-2-1 sebelum ronde
 ├── fx.css              gaya aba-aba 3-2-1
-├── manifest.webmanifest  identitas PWA (nama, ikon, layar penuh, landscape)
+├── manifest.webmanifest  identitas PWA (nama, ikon, layar penuh, orientasi bebas)
 ├── sw.js               service worker: cache offline folder game/
 ├── pwa.js              pendaftar service worker + tombol pasang ke layar utama
 ├── icons/
@@ -110,9 +110,13 @@ game/
 └── README.md
 ```
 
-Panggung keempat game berukuran tetap **1280×720** dan diskalakan otomatis
-(`transform: scale(...)`), jadi aman di 1280×720, 1366×768, maupun 1920×1080
-tanpa scroll.
+Di **laptop / desktop / tablet mendatar**, panggung keempat game berukuran tetap
+**1280×720** dan diskalakan otomatis (`transform: scale(...)`), jadi aman di
+1280×720, 1366×768, maupun 1920×1080 tanpa scroll. Di **HP / tablet tegak
+(portrait, lebar ≤ 900 px)**, panggung tidak diperkecil: menu mengalir satu
+kolom, Jaga Buncis memakai papan 3×4, dan ketiga game kanvas (Panen, Ulat,
+Susun) memakai kanvas penuh layar dengan tata letak yang disesuaikan — jadi
+tidak ada lagi area hitam letterbox di sisi layar.
 
 ---
 
@@ -224,7 +228,7 @@ Skor dalam **polong**.
 
 | Aksi | Cara |
 |---|---|
-| Menarik potongan | **Tahan lalu tarik** potongan dari baki ke papan, lepas di petak tujuan. Saat panah jari, potongan diangkat 36 px di atas ujung jari agar tidak tertutup |
+| Menarik potongan | **Tahan lalu tarik** potongan dari baki ke papan, lepas di petak tujuan. Saat ditarik dengan jari, potongan diangkat 36 px di atas ujung jari (lebih tinggi lagi di HP tegak) agar tidak tertutup |
 | Menaruh dengan ketukan | **Ketuk potongan** di baki (bingkai biru + terangkat), lalu **ketuk petak** di papan. Potongan diletakkan dengan sudut kiri-atasnya di petak itu, lalu digeser masuk bila melewati tepi papan |
 | Pratinjau | Saat potongan ditarik atau sudah terpilih, papan menampilkan bayangan: **hijau** = muat, **merah bertanda ×** = tidak muat |
 | Membatalkan pilihan | Ketuk potongan yang sama lagi, tekan **Esc**, atau ketuk area lain di luar papan |
@@ -354,7 +358,7 @@ konstanta di bagian atas `game.js` masing-masing.
 - `STEP_MS` (760 ms per angka) dan `GO_MS` (620 ms untuk "Mulai!") di `fx.js`.
 - `CACHE` (nama cache) di `sw.js` — naikkan versinya kalau ingin memaksa
   semua perangkat mengambil cache baru setelah file diubah (saat ini
-  `buncis-pwa-v2`).
+  `buncis-pwa-v3`).
 
 ## Mode uji (untuk pengembang)
 
@@ -415,14 +419,15 @@ Tambahkan parameter `?dev=...` pada URL game. Semua mode uji melewati aba-aba
   boleh membunyikan audio. Setelah itu musik terus mengalun.
 - Tes dulu volume laptop di ruangan; atur volume sistem kalau terlalu keras.
 - Tes dulu di laptop yang akan dipakai; resolusi 1280×720 ke atas aman.
-- Untuk tablet: miringkan ke **landscape**, buka link GitHub Pages, lalu
-  pasang ke layar utama lewat tombol **📲 Pasang ke layar utama** (Android/
-  desktop) atau **Bagikan → Tambah ke Layar Utama** (iPhone/iPad). Musik
-  menyala setelah sentuhan pertama.
-- Di Ulat Buncis, tablet bisa memakai tombol panah di kanan ladang atau
-  menggeser jari di ladang. Jaga Buncis cukup tap; Panen Kilat geser jari.
-  Susun Buncis bisa **drag** potongan dari baki, atau **ketuk potongan lalu
-  ketuk petak** di papan (lebih nyaman di layar sentuh kecil).
+- Untuk HP/tablet: bisa dibuka **tegak (portrait) maupun mendatar
+  (landscape)** — tampilan HP tegak sudah responsif penuh tanpa panggung
+  diperkecil. Buka link GitHub Pages, lalu pasang ke layar utama lewat tombol
+  **📲 Pasang ke layar utama** (Android/desktop) atau **Bagikan → Tambah ke
+  Layar Utama** (iPhone/iPad). Musik menyala setelah sentuhan pertama.
+- Di Ulat Buncis, HP/tablet bisa memakai tombol panah di kanan bawah ladang
+  atau menggeser jari di ladang. Jaga Buncis cukup tap; Panen Kilat geser
+  jari. Susun Buncis bisa **drag** potongan dari baki, atau **ketuk potongan
+  lalu ketuk petak** di papan (lebih nyaman di layar sentuh kecil).
 - Reset papan skor sebelum acara (lihat perintah di atas). Ingat: skor & nama
   tersimpan per perangkat, jadi laptop dan tablet punya papan terpisah.
 - Cadangan: siapkan kartu cetak berisi 5 skenario dan kunci jawabannya kalau

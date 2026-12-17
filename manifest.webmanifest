@@ -7,7 +7,7 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#eaf2df",
   "theme_color": "#4c9a45",
   "categories": ["games", "education"],

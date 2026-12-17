@@ -20,8 +20,11 @@ const DEV = new URLSearchParams(location.search).has("dev");
 const DEV_MODE = new URLSearchParams(location.search).get("dev");
 const SKIP_COUNT = DEV && DEV_MODE !== "count"; // mode uji: lewati 3-2-1
 
-const W = 1280;
-const H = 720;
+const W0 = 1280;
+const H0 = 720;
+let W = W0;
+let H = H0;
+let scaleY = 1;   // rasio tinggi arena terhadap 720 (untuk fisika di HP tegak)
 
 const CFG = {
   duration: 60000,
@@ -136,11 +139,29 @@ const show = (el) => el.classList.remove("hidden");
 const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 /* ---------------- panggung responsif ---------------- */
+const PORTRAIT_MQ = window.matchMedia("(orientation: portrait) and (max-width: 900px)");
+
 function fitStage() {
-  const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
-  els.stage.style.transform = "scale(" + scale + ")";
+  if (PORTRAIT_MQ.matches) {
+    // HP tegak: kanvas mengisi seluruh layar dengan arena memanjang ke bawah.
+    els.stage.style.transform = "none";
+    const vw = els.stage.clientWidth || window.innerWidth || 390;
+    const vh = els.stage.clientHeight || window.innerHeight || 844;
+    W = 720;
+    H = Math.max(900, Math.round(720 * (vh / Math.max(1, vw))));
+    scaleY = H / H0;
+  } else {
+    W = W0;
+    H = H0;
+    scaleY = 1;
+    const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+    els.stage.style.transform = "scale(" + scale + ")";
+  }
+  els.canvas.width = W;
+  els.canvas.height = H;
 }
 window.addEventListener("resize", fitStage);
+window.addEventListener("orientationchange", fitStage);
 fitStage();
 
 /* ---------------- suara ---------------- */
@@ -300,8 +321,8 @@ function spawnObject(offsetX) {
   const y = H + 70 + Math.random() * 50;
 
   const o = makeObject(type, x, y);
-  const g = CFG.gravity * ph.speed;
-  const rise = 430 + Math.random() * 140;   // tinggi lompatan, aman di bawah HUD
+  const g = CFG.gravity * ph.speed * scaleY;
+  const rise = (430 + Math.random() * 140) * scaleY;   // tinggi lompatan, aman di bawah HUD
   o.g = g;
   o.vy = -Math.sqrt(2 * g * rise);
   o.vx = (W / 2 - x) * (0.10 + Math.random() * 0.16);
@@ -829,7 +850,8 @@ function drawFloats() {
   for (const f of state.floats) {
     const a = clamp(f.life / f.ttl, 0, 1);
     ctx.globalAlpha = a;
-    ctx.font = "800 " + f.size + "px 'Segoe UI', system-ui, sans-serif";
+    const fsize = Math.round(f.size * (W < 1000 ? 1.35 : 1));
+    ctx.font = "800 " + fsize + "px 'Segoe UI', system-ui, sans-serif";
     ctx.lineWidth = 5;
     ctx.strokeStyle = "rgba(30,24,12,0.4)";
     ctx.strokeText(f.text, f.x, f.y);
@@ -1017,11 +1039,13 @@ if (DEV) {
         hide(els.overlayStart);
         els.hud.classList.remove("idle");
         els.timebar.classList.remove("idle");
+        const dx = W / W0;
+        const dy = H / H0;
         const demo = [
-          ["pod", 380, 300, -0.5],
-          ["flower", 690, 400, 0.35],
-          ["pod", 920, 290, 0.9],
-          ["rock", 540, 520, 0.2]
+          ["pod", 380 * dx, 300 * dy, -0.5],
+          ["flower", 690 * dx, 400 * dy, 0.35],
+          ["pod", 920 * dx, 290 * dy, 0.9],
+          ["rock", 540 * dx, 520 * dy, 0.2]
         ];
         demo.forEach(([t, x, y, rot]) => {
           const o = makeObject(t, x, y);
@@ -1043,11 +1067,13 @@ if (DEV) {
         els.timebar.classList.remove("idle");
         hide(els.overlayStart);
 
+        const dx = W / W0;
+        const dy = H / H0;
         const shape = [
-          ["pod", 700, 330, -0.35],
-          ["pod", 790, 510, 0.75],
-          ["flower", 420, 545, 0.2],
-          ["rock", 1000, 560, 1.0]
+          ["pod", 700 * dx, 330 * dy, -0.35],
+          ["pod", 790 * dx, 510 * dy, 0.75],
+          ["flower", 420 * dx, 545 * dy, 0.2],
+          ["rock", 1000 * dx, 560 * dy, 1.0]
         ];
         shape.forEach(([t, x, y, rot]) => {
           const o = makeObject(t, x, y);
@@ -1057,13 +1083,17 @@ if (DEV) {
 
         const t0 = performance.now();
         state.trail = [
-          { x: 290, y: 575 }, { x: 350, y: 512 }, { x: 420, y: 458 },
-          { x: 495, y: 410 }, { x: 575, y: 368 }, { x: 655, y: 340 }
+          { x: 290 * dx, y: 575 * dy }, { x: 350 * dx, y: 512 * dy }, { x: 420 * dx, y: 458 * dy },
+          { x: 495 * dx, y: 410 * dy }, { x: 575 * dx, y: 368 * dy }, { x: 655 * dx, y: 340 * dy }
         ].map((p) => ({ x: p.x, y: p.y, t: t0 }));
-        state.slashes.push({ a: { x: 620, y: 348 }, b: { x: 790, y: 316 }, t: t0 });
-        addFloat({ x: 730, y: 282, text: "+" + fmt(CFG.podGain), kind: "good", life: 800, size: 26 });
-        addFloat({ x: 430, y: 380, text: "TEBASAN EMAS ×3", kind: "gold", life: 1000, size: 30 });
-        burst({ x: 700, y: 330 }, "#9ad86d", 16);
+        state.slashes.push({
+          a: { x: 620 * dx, y: 348 * dy },
+          b: { x: 790 * dx, y: 316 * dy },
+          t: t0
+        });
+        addFloat({ x: 730 * dx, y: 282 * dy, text: "+" + fmt(CFG.podGain), kind: "good", life: 800, size: 26 });
+        addFloat({ x: 430 * dx, y: 380 * dy, text: "TEBASAN EMAS ×3", kind: "gold", life: 1000, size: 30 });
+        burst({ x: 700 * dx, y: 330 * dy }, "#9ad86d", 16);
       } else if (mode === "auto") {
         startGame();
         setInterval(() => {

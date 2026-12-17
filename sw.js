@@ -10,7 +10,7 @@
  * ============================================================ */
 "use strict";
 
-const CACHE = "buncis-pwa-v2";
+const CACHE = "buncis-pwa-v3";
 
 const ASSETS = [
   "./",

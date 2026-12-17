@@ -21,13 +21,15 @@ const DEV = params.has("dev");
 const DEV_MODE = params.get("dev");
 const SKIP_COUNT = DEV && DEV_MODE !== "count"; // mode uji: lewati 3-2-1
 
-const W = 1280;
-const H = 720;
-const COLS = 28;
-const ROWS = 14;
-const CELL = 36;
-const BX = (W - COLS * CELL) / 2;   // 136
-const BY = 150;
+const W0 = 1280;
+const H0 = 720;
+let W = W0;
+let H = H0;
+let COLS = 28;
+let ROWS = 14;
+let CELL = 36;
+let BX = (W - COLS * CELL) / 2;   // 136
+let BY = 150;
 const TAU = Math.PI * 2;
 
 const CFG = {
@@ -136,11 +138,51 @@ const hide = (el) => el.classList.add("hidden");
 const show = (el) => el.classList.remove("hidden");
 
 /* ---------------- panggung responsif ---------------- */
+const PORTRAIT_MQ = window.matchMedia("(orientation: portrait) and (max-width: 900px)");
+
 function fitStage() {
-  const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
-  els.stage.style.transform = "scale(" + scale + ")";
+  const mobile = PORTRAIT_MQ.matches;
+  const active = state.mode === "playing" || state.mode === "paused" || state.mode === "countdown";
+  const sameGrid = (mobile && COLS === 14) || (!mobile && COLS === 28);
+
+  // Saat ronde berjalan dan orientasi tidak berubah, biarkan tata letak stabil.
+  if (active && sameGrid) return;
+
+  if (mobile) {
+    els.stage.style.transform = "none";
+    const vw = els.stage.clientWidth || window.innerWidth || 390;
+    const vh = els.stage.clientHeight || window.innerHeight || 844;
+    W = 720;
+    H = Math.max(900, Math.round(720 * (vh / Math.max(1, vw))));
+    if (!active) { COLS = 14; ROWS = 28; }
+    const topPad = 200;
+    const bottomPad = 285;
+    CELL = Math.max(16, Math.floor(Math.min((W - 40) / COLS, (H - topPad - bottomPad) / ROWS)));
+    BX = Math.round((W - COLS * CELL) / 2);
+    BY = Math.round(topPad + Math.max(0, (H - topPad - bottomPad - ROWS * CELL) / 2));
+  } else {
+    W = W0;
+    H = H0;
+    if (!active) { COLS = 28; ROWS = 14; }
+    if (COLS === 28 && ROWS === 14) {
+      CELL = 36;
+      BX = (W - COLS * CELL) / 2;
+      BY = 150;
+    } else {
+      const topPad = 150;
+      const bottomPad = 50;
+      CELL = Math.max(10, Math.floor(Math.min((W - 40) / COLS, (H - topPad - bottomPad) / ROWS)));
+      BX = Math.round((W - COLS * CELL) / 2);
+      BY = topPad;
+    }
+    const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+    els.stage.style.transform = "scale(" + scale + ")";
+  }
+  els.canvas.width = W;
+  els.canvas.height = H;
 }
 window.addEventListener("resize", fitStage);
+window.addEventListener("orientationchange", fitStage);
 fitStage();
 
 /* ---------------- suara ---------------- */
@@ -452,6 +494,7 @@ function blurFocus() {
 }
 
 function startGame() {
+  fitStage(); // sinkronkan orientasi ladang sebelum ronde baru
   hide(els.overlayStart);
   hide(els.overlayEnd);
   hide(els.overlayPause);
@@ -864,7 +907,8 @@ function drawFloats() {
   for (const f of state.floats) {
     const a = clamp(f.life / f.ttl, 0, 1);
     ctx.globalAlpha = a;
-    ctx.font = "800 " + f.size + "px 'Segoe UI', system-ui, sans-serif";
+    const fsize = Math.round(f.size * (W < 1000 ? 1.45 : 1));
+    ctx.font = "800 " + fsize + "px 'Segoe UI', system-ui, sans-serif";
     ctx.lineWidth = 4;
     ctx.strokeStyle = "rgba(255, 253, 240, 0.9)";
     ctx.strokeText(f.text, f.x, f.y);
@@ -1054,9 +1098,14 @@ updateHUD();
 /* ---------------- mode uji (screenshot) ---------------- */
 function demoBody() {
   const cells = [];
-  for (let x = 5; x <= 12; x++) cells.push({ x: x, y: 10 });
-  for (let y = 9; y >= 6; y--) cells.push({ x: 12, y: y });
-  for (let x = 13; x <= 18; x++) cells.push({ x: x, y: 6 });
+  const startX = Math.max(1, Math.floor(COLS * 0.18));
+  const midX = Math.min(COLS - 3, Math.max(startX + 3, Math.floor(COLS * 0.5)));
+  const endX = Math.min(COLS - 2, midX + Math.max(3, Math.floor(COLS * 0.3)));
+  const y0 = Math.min(ROWS - 3, Math.floor(ROWS * 0.72));
+  const y1 = Math.max(2, Math.floor(ROWS * 0.4));
+  for (let x = startX; x <= midX; x++) cells.push({ x: x, y: y0 });
+  for (let y = y0 - 1; y >= y1; y--) cells.push({ x: midX, y: y });
+  for (let x = midX + 1; x <= endX; x++) cells.push({ x: x, y: y1 });
   return cells.reverse();
 }
 
@@ -1148,7 +1197,7 @@ if (DEV) {
         state.pods = 7;
         state.phase = 1;
         state.bestPhase = 1;
-        state.food = { x: 22, y: 10 };
+        state.food = { x: Math.max(1, COLS - 4), y: Math.max(1, Math.floor(ROWS * 0.46)) };
         state.startedAt = performance.now() - 19000;
         applyPhase(1);
         updateHUD();
